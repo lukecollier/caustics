@@ -1,21 +1,14 @@
 use anyhow::*;
-use bytes::{Buf, BufMut, BytesMut};
-use futures::future;
+use bytes::BytesMut;
 use futures::lock::Mutex;
 use polling::*;
-use smol::future::yield_now;
-use smol::io::{AsyncReadExt, AsyncWriteExt};
-use smol::{Async, LocalExecutor};
+use smol::LocalExecutor;
 use std::collections::HashMap;
 use std::io::{ErrorKind, Read, Write};
-use std::net::TcpStream;
 use std::net::{Ipv4Addr, SocketAddr};
 use std::num::NonZeroUsize;
 use std::process::ExitCode;
-use std::rc::Rc;
 use std::sync::Arc;
-use std::time::Duration;
-use tokio::runtime::RuntimeMetrics;
 
 use stillwater::prelude::*;
 
@@ -85,7 +78,7 @@ impl Server {
         unsafe {
             socket_poller.add(&socket, readable)?;
         }
-        let mut events = Events::with_capacity(NonZeroUsize::new(6000).unwrap());
+        let mut events = Events::with_capacity(NonZeroUsize::new(10000).unwrap());
         let mut connections = HashMap::new();
         let mut next_key = 0;
         let body = b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nHello";
@@ -118,7 +111,8 @@ impl Server {
                         let Some((buf, start_at, tcp_stream, completed)) =
                             connections.get_mut(&event.key)
                         else {
-                            panic!("connection not found");
+                            eprintln!("connection not found");
+                            continue;
                         };
                         if *completed {
                             continue;
@@ -159,7 +153,8 @@ impl Server {
                         let Some((buf, start_at, tcp_stream, completed)) =
                             connections.get_mut(&event.key)
                         else {
-                            panic!("connection not found");
+                            eprintln!("connection not found");
+                            continue;
                         };
                         // if we've finished parsing
                         if *completed {
