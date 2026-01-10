@@ -4,4 +4,16 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+anyhow = "1.0.100"
+bytes = "1.11.0"
+crossbeam = "0.8"
+futures = "0.3"
+http = "1.4.0"
+httparse = "1.10.1"
+polling = "3.11.0"
+smol = "2.0.2"
 stillwater = { version = "1.0.0", features = ["async"] }
+tracing = { version = "0.1.44", features = ["async-await"] }
+tokio = { version = "1", features = ["full"] }
+mio = { version = "1.1.1", features = ["net"] }
+tokio-metrics = "0.4.6"
